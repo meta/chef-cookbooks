@@ -27,8 +27,9 @@ Attributes
 
 Usage
 -----
-If you include the cookbook, it won't manage anything by default. You'll need
-to set the appropriate attributes depending on your OS.
+If you include the cookbook, it won't manage anything by default, except that
+on Windows it removes PowerShell Core unless `pwsh` is managed (see below).
+You'll need to set the appropriate attributes depending on your OS.
 
 ### Disable PowerShell v2
 
@@ -86,6 +87,9 @@ that version.
 ```
 node.default['fb_powershell']['pwsh']['manage'] = true
 ```
+
+On Windows, the `powershell-core` Chocolatey package is removed when
+`node['fb_powershell']['pwsh']['manage']` is false.
 
 ### Install/Upgrade specific version of Powershell Core on Windows
 

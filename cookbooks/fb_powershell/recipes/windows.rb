@@ -74,6 +74,13 @@ chocolatey_package 'pin powershell-core' do
   version lazy { node['fb_powershell']['pwsh']['version'] }
 end
 
+# Remove PowerShell (pwsh) if it is not managed
+chocolatey_package 'remove powershell-core' do
+  package_name 'powershell-core'
+  not_if { node['fb_powershell']['pwsh']['manage'] }
+  action :remove
+end
+
 # Manage Windows Powershell profiles
 fb_powershell_apply_profiles 'Managing the WindowsPowerShell profiles' do
   powershell_core false
