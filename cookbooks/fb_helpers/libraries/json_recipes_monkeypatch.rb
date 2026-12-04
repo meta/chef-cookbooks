@@ -54,7 +54,7 @@ class Chef
   end
 end
 
-if Chef::VERSION >= '19.1.53' || Chef::VERSION >= '18.7.28'
+if Chef::VERSION >= '19.1.53'
   Chef::Log.info('[fb_helpers] Already loaded Meta-specific JSON recipe substitutions')
   return
 end
