@@ -29,6 +29,22 @@ describe 'Chef::Node' do
     end
   end
 
+  context 'Chef::Node.debian_family? without a global run context' do
+    before do
+      allow(Chef).to receive(:run_context).and_return(nil)
+    end
+
+    it 'recognizes a Debian-family node' do
+      node.default['platform_family'] = 'debian'
+      expect(node.debian_family?).to eq(true)
+    end
+
+    it 'rejects a non-Debian-family node' do
+      node.default['platform_family'] = 'rhel'
+      expect(node.debian_family?).to eq(false)
+    end
+  end
+
   context 'Chef::Node.fs_size_gb' do
     before(:each) do
       node.default[attr_name]['by_mountpoint']['/'] = {
