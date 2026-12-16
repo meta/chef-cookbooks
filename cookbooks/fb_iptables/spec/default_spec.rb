@@ -158,3 +158,22 @@ recipe 'fb_iptables::default', :unsupported => [:mac_os_x] do |tc|
       with_content(tc.fixture('ip6tables_multi_chain'))
   end
 end
+
+recipe 'fb_iptables::default', :unsupported => [:mac_os_x] do |tc|
+  let(:chef_run) do
+    tc.chef_run(:step_into => ['include_recipe_at_converge_time'])
+  end
+
+  it 'installs fb_iptables_reload from the JSON recipe' do
+    chef_run.converge(described_recipe)
+    expect(chef_run).to create_cookbook_file('/usr/bin/fb_iptables_reload').
+      with(:source => 'fb_iptables_reload.sh', :mode => '0755')
+  end
+
+  it 'leaves fb_iptables_reload alone when manage_config is off' do
+    chef_run.converge(described_recipe) do |node|
+      node.default['fb_iptables']['manage_config'] = false
+    end
+    expect(chef_run).not_to create_cookbook_file('/usr/bin/fb_iptables_reload')
+  end
+end

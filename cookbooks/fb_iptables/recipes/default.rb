@@ -93,12 +93,9 @@ template '/etc/fb_iptables.conf' do
   )
 end
 # DO NOT MAKE THIS A TEMPLATE! USE THE CONFIG FILE TEMPLATED ABOVE!!
-cookbook_file '/usr/bin/fb_iptables_reload' do
+# It lives in a JSON recipe so the image build can bake it.
+include_recipe_at_converge_time 'fb_iptables::reload_script_install' do
   only_if { node['fb_iptables']['manage_config'] }
-  source 'fb_iptables_reload.sh'
-  owner node.root_user
-  group node.root_group
-  mode '0755'
 end
 
 template "#{iptables_config_dir}/iptables-config" do

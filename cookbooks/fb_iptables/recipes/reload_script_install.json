@@ -1,0 +1,12 @@
+{
+  "resources": [
+    {
+      "type": "cookbook_file",
+      "name": "/usr/bin/fb_iptables_reload",
+      "source": "fb_iptables_reload.sh",
+      "owner": "@node.root_user",
+      "group": "@node.root_group",
+      "mode": "0755"
+    }
+  ]
+}
