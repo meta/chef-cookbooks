@@ -503,6 +503,11 @@ class Chef
     #: () -> bool
     def debian_family?
       return @_fb_helpers_debian_family unless @_fb_helpers_debian_family.nil?
+      # NOTE: In general we should *not* pass node to the ChefUtils
+      # helpers. However, fb_helpers functions are called from specs
+      # with no context, so this is needed _only_ for the unittests
+      # to work. So it's right here, but do NOT copy this pattern
+      # elsewhere.
       @_fb_helpers_debian_family = ChefUtils.debian?(self)
     end
 
