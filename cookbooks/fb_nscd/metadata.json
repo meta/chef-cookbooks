@@ -13,7 +13,7 @@
     "ubuntu": ">= 0.0.0"
   },
   "dependencies": {
-
+    "fb_helpers": ">= 0.0.0"
   },
   "providing": {
 
