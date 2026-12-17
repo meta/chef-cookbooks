@@ -186,14 +186,14 @@ else
   end
 end
 
-if node.centos9? || node.fedora38? || node.fedora39?
+if node.centos_version?(9) || node.fedora38? || node.fedora39?
   # This was a separate package but it's been subsumed again
   # https://bugzilla.redhat.com/show_bug.cgi?id=2242243
   # https://bugzilla.redhat.com/show_bug.cgi?id=1992153
   package 'rsyslog-logrotate' do
     action :remove
   end
-  if node.centos9?
+  if node.centos_version?(9)
     # depending on package version, this file may be installed by
     # rsyslog-logrotate, or it may be installed by the rsyslog package itself
     file '/etc/logrotate.d/rsyslog' do
@@ -205,7 +205,7 @@ else
   # needs to be clobbered directly. Note that CentOS and Debian use different
   # files for their main syslog configuration.
   syslog_config = value_for_platform_family(
-    ['rhel', 'fedora'] => node.centos10? ? '/etc/logrotate.d/rsyslog' : '/etc/logrotate.d/syslog',
+    ['rhel', 'fedora'] => node.centos_version?(10) ? '/etc/logrotate.d/rsyslog' : '/etc/logrotate.d/syslog',
     'debian' => '/etc/logrotate.d/rsyslog',
   )
 

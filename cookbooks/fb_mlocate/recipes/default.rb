@@ -65,7 +65,7 @@ if node.el_min_version?(10)
     only_if { node['fb_mlocate']['want_mlocate'] }
     action [:enable, :start]
   end
-elsif node.centos8? || node.centos9?
+elsif node.centos_version?(8) || node.centos_version?(9)
   systemd_unit 'mlocate-updatedb.timer' do
     only_if { node['fb_mlocate']['want_mlocate'] }
     action [:enable, :start]
