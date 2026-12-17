@@ -89,10 +89,16 @@ jobs:
         run: echo "KITCHEN_LOCAL_YAML=${{ inputs.kitchen_local_yaml }}" >> $GITHUB_ENV
         shell: bash
 
-        # the latest chef-workstation doesn't have a new-enough kitchen-dokken
-        # to handle breaking changes in docker 29.x, so upgrade it.
+      # the latest chef-workstation doesn't have a new-enough kitchen-dokken
+      # to handle breaking changes in docker 29.x, so upgrade it.
+      # reline 0.8+ requires io-console ~> 0.9, which must be compiled
+      # against chef-workstation's embedded Ruby 3.1 headers and fails with
+      # the runner's GCC (-Wincompatible-pointer-types is an error), so
+      # pin reline to 0.7.x before pulling in kitchen-dokken.
       - name: Upgrade kitchen-dokken
-        run: chef gem install kitchen-dokken
+        run: |
+          chef gem install reline -v '~> 0.7.0'
+          chef gem install kitchen-dokken
         env:
           CHEF_LICENSE: accept-no-persist
 
