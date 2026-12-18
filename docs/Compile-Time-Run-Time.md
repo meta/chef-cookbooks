@@ -1,4 +1,5 @@
-# Compile Time vs Run Time, and APIs
+Compile Time vs Run Time, and APIs
+==================================
 
 This document covers the Chef two-phase run system, specifically geared towards
 how that interacts with the API model we use with Chef at Facebook. If you're
@@ -12,7 +13,8 @@ introductory material before delving into this.
 Note that this document describes the _general_ cases. Everything said here has
 exceptions and qualifiers.
 
-## Brief Anatomy of a Chef Run
+Brief Anatomy of a Chef Run
+---------------------------
 
 The full explanation of what happens during a Chef client run can be found
 [here](https://github.com/jhotta/chef-fundamentals-ja/blob/master/slides/anatomy-of-a-chef-run/01_slide.md),
@@ -61,7 +63,8 @@ object, for example), and storing it along with a list of actions, on a list.
 At run-time, it simple calls the `run_action` method on each object with the
 list of corresponding actions.
 
-## The Facebook Chef API
+The Facebook Chef API
+---------------------
 
 In the Facebook model, we build upon the Chef _node object_ to define
 configuration data, and then implement that configuration by reading from the
@@ -99,7 +102,8 @@ value are only allowed to do so _at run-time_.  This is denoted with just
 enabled = <%= node['fb_swap']['enabled'] %>
 ```
 
-## Is this node attribute part of an API?
+Is this node attribute part of an API
+-------------------------------------
 
 These rules - to only _write_ to node attributes during compile time, and only
 _read_ the same at run time, are only required for node attributes which make
@@ -115,7 +119,8 @@ under its namespace (`node[<cookbook_name>]`) and treated like an API unless
 specifically prefixed with an underscore to denote it is internal. Wherever
 possible, non-API data should be put in local variables instead.
 
-## Is this attribute being resolved at compile or run time?
+Is this attribute being resolved at compile or run time
+-------------------------------------------------------
 
 You'll need to know whether an attribute will be evaluated at compile time or
 run time.
@@ -123,82 +128,62 @@ run time.
 You can assume attributes will be evaluated at compile time, except for the
 following cases:
 
-### Execute phase code blocks:
+### Execute phase code blocks
 
-[comment]: # (Why an HTML table? Because GitHub doesn't support code blocks)
-[comment]: # (in markdown tables)
-<table>
-  <tr>
-    <th>Case</th>
-    <th>Details</th>
-    <th>Example</th>
-  </tr>
-  <tr>
-    <td>ruby within a template</td>
-    <td>templates are rendered at runtime</td>
-    <td>
-      in <tt>some_template.rb</tt>:<br>
-<pre lang="ruby">
+#### ruby within a template
+
+Templates are rendered at runtime. For example, in `some_template.rb`:
+
+```ruby
 version = <%= node['some']['attribute'] %>
-</pre>
-    </td>
-  </tr>
-  <tr>
-    <td>guards</td>
-    <td>
-      `only_if`, `not_if`: specify a code block which will be resolved at run
-      time
-    </td>
-    <td>
-<pre lang="ruby">
+```
+
+#### guards
+
+`only_if`, `not_if`: specify a code block which will be resolved at run time.
+
+```ruby
 package 'some package' do
   only_if { node['something']['enabled'] }
 end
-</pre>
-    </td>
-  </tr>
-  <tr>
-    <td>lazy resource properties</td>
-    <td>Specify a code block which will be resolved at run time</td>
-    <td>
-<pre lang="ruby">
+```
+
+#### lazy resource properties
+
+Specify a code block which will be resolved at run time.
+
+```ruby
 package 'some package' do
   version lazy { node['some']['version'] }
 end
-</pre>
-    </td>
-  </tr>
-  <tr>
-    <td>provider actions</td>
-    <td>
-      The vast majority of configuration enforcement happens in providers,
-      which run at run time.
-    </td>
-    <td>
-<pre lang="ruby">
+```
+
+#### provider actions
+
+The vast majority of configuration enforcement happens in providers, which run
+at run time.
+
+```ruby
 action :run do
   my_temp_var = node['something']['or_other']
   ...
 end
-</pre>
-    </td>
-  </tr>
-  <tr>
-    <td>ruby blocks</td>
-    <td>An arbitrary block of ruby which will be run at run time.</td>
-    <td>
-<pre lang="ruby">
+```
+
+#### ruby blocks
+
+An arbitrary block of ruby which will be run at run time.
+
+```ruby
 ruby_block 'some code' do
   block do
     my_temp_var = node['something']['someval'] }
   end
 end
-</pre>
-    </td>
-  </tr>
-</table>
+```
 
-## An API Interaction Gone Wrong
+An API Interaction Gone Wrong
+-----------------------------
 
 Consider again `fb_awesomesoft`, this time with a new (but broken) feature - an
 API to allow the version of the package to be specified. A second recipe sets
@@ -246,7 +231,8 @@ version of `1`, based on the default value:
 When runtime begins, the version set by chef will not incorporate the value set
 by `fb_someapp`.
 
-## An API Interaction Done Right
+An API Interaction Done Right
+-----------------------------
 
 To make the implementation work correctly, we need the implementing recipe to
 read the attribute at run time.  In this case, we can postpone the resolution
@@ -271,7 +257,8 @@ which will be evaluated at run time.  The resource collection is thus:
 When the package resource is converged at run-time, it will evaluate the node
 attribute, and correctly set it to `42`.
 
-## Other Examples
+Other Examples
+--------------
 
 ### harmful refactoring
 Take this case:
@@ -327,7 +314,8 @@ this resource is before the implementing resource (in this case the
 `fb_timers_setup 'fb_timers system setup'` resource in `fb_timers`) this will
 still be API-safe.
 
-## Library Calls
+Library Calls
+-------------
 
 Library calls are often confusing. The important thing to remember is that
 library code is not inherently compile-time nor runtime - it's simply where you
