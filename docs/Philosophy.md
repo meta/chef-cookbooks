@@ -1,10 +1,14 @@
+Chef Philosophy
+===============
+
 This file is intended to document the general principals behind how Facebook
 thinks about and operates system configuration management. We think most of
 these apply at any scale, but certainly make large scale easier.
 
-# Guiding Principles
+Guiding Principles
+------------------
 
-## Always keep basic scalable building blocks in mind
+### Always keep basic scalable building blocks in mind
 
 We try to always keep these basic scaling building blocks in mind:
 
@@ -16,7 +20,7 @@ We try to always keep these basic scaling building blocks in mind:
 * flexible - it needs to work with existing work flows, not dictate strict
   new ones
 
-## Data-driven configuration
+### Data-driven configuration
 
 Full examples are available in [Facebook Chef
 Cookbooks](https://github.com/facebook/chef-cookbooks)
@@ -49,7 +53,7 @@ In this way, you provide an API through which people may modify the parts of the
 system they care about without having to own parts they don't care about or
 understand.
 
-## Manage systems idempotently, not records
+### Manage systems idempotently, not records
 
 Rather than manage individual records or entries (e.g. a cronjob, a sysctl),
 manage an entire set or system of records as one idempotent entity.
@@ -60,7 +64,7 @@ entity, so if someone deletes a line that added an entry to the hash, it is
 automatically removed from the rendered config. If they modify a cron, it's
 automatically modified. No need to try to match the old entry for removal.
 
-## Delegating Delta Configuration
+### Delegating Delta Configuration
 
 In order to scale the efforts of your people, it must be easy to delegate each
 part of a system to the people who care most about that part.
@@ -71,13 +75,14 @@ merging their changes, then sysadmins don't have to understand all possible
 sysctl combinations in the environment and DBAs don't have to know, say, what
 ipv6 tunables the system needs.
 
-# Examples
+Examples
+--------
 
 Facebook uses Chef to manage our systems and these examples are all in Chef and
 assume a basic understanding of Chef. It is of course possible to build similar
 systems with other software.
 
-## Example 1: sysctl
+### Example 1: sysctl
 
 We have a cookbook entitled `fb_sysctl` - and all paths in this example are
 relative to that cookbook.
@@ -133,7 +138,7 @@ recipe, for example, can do:
 node.default['fb_sysctl']['shm.max'] = ...
 ```
 
-## Example 2: cron
+### Example 2: cron
 
 This works similarly, but there's a bit more work to do... we have a cookbook
 entitled fb_cron which defines some defaults in `attributes/default.rb`:
@@ -186,12 +191,13 @@ node.default['fb_cron']['jobs']['mynewthing'] = {
 }
 ```
 
-# Other Considerations
+Other Considerations
+--------------------
 
 We have a handful of considerations to accommodate our size which may or may not
 be useful to others.
 
-## Keeping multiple chef servers in sync
+### Keeping multiple chef servers in sync
 
 We have a chef server (or actually, set of servers) in each one of our clusters.
 Each acts independently but must have its cookbooks and roles up-to-date. In
@@ -212,7 +218,7 @@ contents of individual Chef servers directly. Keeping your servers in sync with
 source code control provides a simple way of keeping them in sync while also
 providing tracking for all changes.
 
-## Trimming node.save()s
+### Trimming node.save()s
 
 Due to the size of our clusters and the frequency with which we run Chef, saving
 the node object back to the server isn't feasible.
@@ -230,7 +236,7 @@ prior to calling `node.save()`. Note that before Chef 11 this was implemented in
 the [whitelist_node_attrs](https://github.com/opscode/whitelist-node-attrs)
 cookbook.
 
-## Treating Chef Servers as stateless commodities
+### Treating Chef Servers as stateless commodities
 
 In order to easily manage the many, many chef servers we have, we wanted to
 treat them as stateless servers. Since we don't save node data to them, we were
@@ -240,7 +246,7 @@ only thing left is run-lists, and we enforce those on the client side by
 passing in extra JSON attrs on the client side with a run_list defined. That
 run_list is a template written out by Chef so it's easy to change.
 
-## Monitoring
+### Monitoring
 
 We have lots of different monitoring around Chef and hope to have more of it
 open-sourced soon. At the moment the piece we have available is
@@ -251,7 +257,8 @@ are running and then provide as many stats as possible from each of them, and
 output a JSON object suitable for inserting into a variety of monitoring
 systems.
 
-# More
+More
+----
 
 You can see our ChefConf keynote for other examples, graphs, and more details on
 YouTube.
