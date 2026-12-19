@@ -569,6 +569,9 @@ Chef/Meta/UpdateNodeMethod:
     centos5?: 'centos_version?(5)'
     centos6?: 'centos_version?(6)'
     centos7?: 'centos_version?(7)'
+    centos8?: 'centos_version?(8)'
+    centos9?: 'centos_version?(9)'
+    centos10?: 'centos_version?(10)'
 
 Chef/Meta/UseNodeDefault:
   Enabled: true

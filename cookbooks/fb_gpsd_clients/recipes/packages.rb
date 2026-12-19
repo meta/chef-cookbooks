@@ -10,7 +10,7 @@ unless node.centos?
   fail 'fb_gpsd_clients only supports CentOS'
 end
 
-if node.centos10?
+if node.centos_version?(10)
   package 'gpsd-clients' do
     action :upgrade
   end
