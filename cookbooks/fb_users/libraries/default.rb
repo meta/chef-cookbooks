@@ -28,7 +28,7 @@ module FB
 
       uids = {}
       UID_MAP.each do |user, info|
-        if uids[info['uid']]
+        if uids.key?(info['uid'])
           fail "fb_users[user]: User #{user} in UID map has a UID conflict"
         end
 
@@ -45,7 +45,7 @@ module FB
 
       gids = {}
       GID_MAP.each do |group, info|
-        if gids[info['gid']]
+        if gids.key?(info['gid'])
           fail "fb_users[group]: group #{group} in GID map has a GID conflict"
         end
 
@@ -57,7 +57,7 @@ module FB
             end
           end
         end
-        uids[info['gid']] = nil
+        gids[info['gid']] = nil
       end
 
       if node['fb_users']['user_defaults']['gid']
