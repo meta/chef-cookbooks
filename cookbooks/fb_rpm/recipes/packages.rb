@@ -43,7 +43,7 @@ if node.centos_version?(7)
   if yc.package_available?('rpm-plugin-selinux')
     rpm_packages << 'rpm-plugin-selinux'
   end
-elsif node.centos8?
+elsif node.centos_version?(8)
   rpm_packages += %w{
     python3-rpm
     rpm-plugin-selinux
