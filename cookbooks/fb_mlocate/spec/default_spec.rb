@@ -48,8 +48,8 @@ recipe 'fb_mlocate::default', :unsupported => [:mac_os_x] do |tc|
 
   context 'on CentOS 8 or 9' do
     before do
-      chef_run.node.stub(:centos8?).and_return(false)
-      chef_run.node.stub(:centos9?).and_return(true)
+      chef_run.node.stub(:centos_version?).with(8).and_return(false)
+      chef_run.node.stub(:centos_version?).with(9).and_return(true)
     end
 
     it 'enables and starts the mlocate timer' do
@@ -64,8 +64,8 @@ recipe 'fb_mlocate::default', :unsupported => [:mac_os_x] do |tc|
   context 'on CentOS 10' do
     before do
       chef_run.node.stub(:el_min_version?).with(10).and_return(true)
-      chef_run.node.stub(:centos8?).and_return(false)
-      chef_run.node.stub(:centos9?).and_return(false)
+      chef_run.node.stub(:centos_version?).with(8).and_return(false)
+      chef_run.node.stub(:centos_version?).with(9).and_return(false)
     end
 
     it 'enables and starts the plocate timer' do
@@ -79,8 +79,8 @@ recipe 'fb_mlocate::default', :unsupported => [:mac_os_x] do |tc|
 
   context 'on unsupported CentOS releases' do
     before do
-      chef_run.node.stub(:centos8?).and_return(false)
-      chef_run.node.stub(:centos9?).and_return(false)
+      chef_run.node.stub(:centos_version?).with(8).and_return(false)
+      chef_run.node.stub(:centos_version?).with(9).and_return(false)
     end
 
     it 'does not manage the unavailable mlocate timer' do
