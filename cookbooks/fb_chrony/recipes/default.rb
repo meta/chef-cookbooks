@@ -35,6 +35,19 @@ else
   fail 'fb_chrony: unsupported platform, aborting!'
 end
 
+if node['fb_users']
+  FB::Users.initialize_group(node, chrony_group)
+  node.default['fb_users']['users'][chrony_user] = {
+    'gid' => chrony_group,
+    'home' => '/var/lib/chrony',
+    # owned by the package
+    'manage_home' => false,
+    # match what the packages use
+    'shell' => node.debian_family? ? '/usr/sbin/nologin' : '/sbin/nologin',
+    'action' => :add,
+  }
+end
+
 include_recipe 'fb_chrony::packages'
 
 cookbook_file chrony_sysconfig do
