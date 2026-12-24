@@ -18,6 +18,26 @@
 # limitations under the License.
 #
 
+if node['fb_users']
+  FB::Users.initialize_group(node, 'postfix')
+  FB::Users.initialize_group(node, 'postdrop')
+  node.default['fb_users']['users']['postfix'] = {
+    'gid' => 'postfix',
+    'home' => '/var/spool/postfix',
+    # owned by the package
+    'manage_home' => false,
+    # match what the packages use
+    'shell' => fedora_derived? ? '/sbin/nologin' : '/usr/sbin/nologin',
+    'action' => :add,
+  }
+
+  # The Fedora/EL package puts postfix in 'mail', the Debian/Ubuntu one doesn't
+  if fedora_derived?
+    FB::Users.initialize_group(node, 'mail')
+    node.default['fb_users']['groups']['mail']['members'] += ['postfix']
+  end
+end
+
 include_recipe 'fb_postfix::packages'
 
 # if someone is using fb_syslog
