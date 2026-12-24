@@ -18,6 +18,22 @@
 # limitations under the License.
 #
 
+if node['fb_users']
+  apache_user, apache_home, apache_shell = value_for_platform_family(
+    ['rhel', 'fedora'] => ['apache', '/usr/share/httpd', '/sbin/nologin'],
+    'debian' => ['www-data', '/var/www', '/usr/sbin/nologin'],
+  )
+  FB::Users.initialize_group(node, apache_user)
+  node.default['fb_users']['users'][apache_user] = {
+    'gid' => apache_user,
+    'home' => apache_home,
+    # owned by the package
+    'manage_home' => false,
+    'shell' => apache_shell,
+    'action' => :add,
+  }
+end
+
 node.default['fb_apache']['module_packages']['wsgi'] =
   case node['platform_family']
   when 'rhel', 'fedora'
